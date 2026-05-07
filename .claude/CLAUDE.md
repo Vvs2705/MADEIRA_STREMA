@@ -332,7 +332,7 @@ python -m app.scripts.seed_db
 - **Contexto**: `MINHA MENTE\00-contextos\strema-contexto.md`
 
 ### Plataformas
-- **GitHub**: https://github.com/Vvs2705/ContaFlow
+- **GitHub**: https://github.com/Vvs2705/MADEIRA_STREMA (repositório principal)
 - **Railway**: https://railway.app/dashboard
 - **Vercel**: https://vercel.com/dashboard
 - **Stripe**: https://dashboard.stripe.com

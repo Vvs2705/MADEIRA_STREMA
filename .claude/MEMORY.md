@@ -179,7 +179,7 @@ API (FastAPI routes)
 
 ## Contacts & Resources
 
-**GitHub**: https://github.com/Vvs2705/ContaFlow  
+**GitHub**: https://github.com/Vvs2705/MADEIRA_STREMA (repositório principal)
 **Docs**: C:\Users\VINICIUS\Videos\MEUS PROJETOS\Strema\docs\  
 **Status**: C:\Users\VINICIUS\Videos\MEUS PROJETOS\MINHA MENTE\02-projetos-ativos\strema.md  
 **Design**: C:\Users\VINICIUS\Downloads\ARQUITETURA_STREMA_MVP.md
