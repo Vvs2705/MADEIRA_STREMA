@@ -32,6 +32,9 @@ brutils==1.5.0
 # Logging
 python-json-logger==2.0.7
 
+# Rate limiting
+slowapi==0.1.9
+
 # CORS
 python-cors==1.5.5
 
