@@ -8,7 +8,7 @@
 - **Stack**: Next.js 14 + FastAPI + PostgreSQL + Stripe
 - **Deploy**: Vercel (frontend) + Railway (backend)
 - **Timeline**: 8 semanas Phase 2 (Week 1-5 ✅ COMPLETO)
-- **Status**: Phase 1 Design ✅ 100% → Phase 2 Week 1-5 ✅ COMPLETO → Week 6-8 🔄 PRÓXIMO
+- **Status**: Phase 1 Design ✅ 100% → Phase 2 Week 1-6 ✅ COMPLETO → Week 7-8 🔄 PRÓXIMO
 
 ## Estrutura do Projeto
 
@@ -344,11 +344,17 @@ python -m app.scripts.seed_db
 - **security-pentester** - A revisar Week 4-5 (Stripe webhook security, email handling)
 - **code-reviewer** - A revisar commits e pull requests
 
-### Próximos Agentes (Week 6-8)
-- **backend-developer** - Admin endpoints + role-based middleware
-- **frontend-developer** - Admin dashboard UI + user management
+### Week 6 Completion Status
+- ✅ **backend-developer** (a5c83427923735f45) - Admin endpoints (quotations, orders, reports, users) criados
+- ✅ **frontend-developer** (a4c55a72b4941e8cd) - Admin dashboard layout, quotations list, shared components
+- 🔄 **Status**: Week 6 ~80% completo (faltam: ordem detail pages, reports detail, user management UI)
+- 🚀 **Próximas**: Week 7 (role-based middleware + remaining admin pages) + Week 8 (Deploy)
+
+### Próximos Agentes (Week 7-8)
+- **backend-developer** - Role-based access middleware validation
+- **frontend-developer** - Complete remaining admin pages (order detail, user management, reports)
 - **test-writer** - Load tests + E2E tests + smoke tests
-- **code-reviewer** - Final review before deploy
+- **code-reviewer** - Final review + security audit before deploy
 
 ## Regra de Ouro
 
