@@ -7,8 +7,8 @@
 - **Arquitetura**: Clean Architecture + DDD
 - **Stack**: Next.js 14 + FastAPI + PostgreSQL + Stripe
 - **Deploy**: Vercel (frontend) + Railway (backend)
-- **Timeline**: 8 semanas Phase 2 (Week 1 EM PROGRESSO)
-- **Status**: Phase 1 Design ✅ 100% → Phase 2 Week 1 🚧 ATIVO
+- **Timeline**: 8 semanas Phase 2 (Week 1-5 ✅ COMPLETO)
+- **Status**: Phase 1 Design ✅ 100% → Phase 2 Week 1-5 ✅ COMPLETO → Week 6-8 🔄 PRÓXIMO
 
 ## Estrutura do Projeto
 
@@ -338,11 +338,17 @@ python -m app.scripts.seed_db
 - **Stripe**: https://dashboard.stripe.com
 - **Google Cloud**: https://console.cloud.google.com
 
-### Agentes Ativos (Week 1)
-- **backend-developer** (a01508fdb15c05a01)
-- **frontend-developer** (ac453a9738b147b76)
-- **test-writer** (a971b44c6db0712bc)
-- **security-pentester** (a4dfe5671c3e1afe7)
+### Agentes Ativos (Week 4-5 Completion)
+- **backend-developer** (a19606c26d3ccc0ee) - ResendService implementado
+- **test-writer** (af02e3635ef2658c1) - 5 integration test files criados (1547 linhas)
+- **security-pentester** - A revisar Week 4-5 (Stripe webhook security, email handling)
+- **code-reviewer** - A revisar commits e pull requests
+
+### Próximos Agentes (Week 6-8)
+- **backend-developer** - Admin endpoints + role-based middleware
+- **frontend-developer** - Admin dashboard UI + user management
+- **test-writer** - Load tests + E2E tests + smoke tests
+- **code-reviewer** - Final review before deploy
 
 ## Regra de Ouro
 
