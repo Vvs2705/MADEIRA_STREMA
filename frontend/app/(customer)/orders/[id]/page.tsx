@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { ArrowLeft, ExternalLink } from 'lucide-react'
@@ -14,6 +15,7 @@ import { Badge } from '@/components/ui/badge'
 import { OrderStatusBadge } from '@/components/order-status-badge'
 import { OrderTimeline } from '@/components/order-timeline'
 import { useOrderDetail } from '@/hooks/use-orders'
+import { useNotifications, notify } from '@/components/notifications'
 
 function formatCurrency(value: number): string {
   return value.toLocaleString('pt-BR', {
@@ -48,6 +50,17 @@ export default function OrderDetailPage() {
   const id = typeof params.id === 'string' ? params.id : ''
 
   const { order, isLoading, error } = useOrderDetail(id)
+  const { toast } = useNotifications()
+
+  // Notifica quando rastreamento fica disponível (primeira vez que aparece)
+  const notifiedTrackingRef = useRef<string | null>(null)
+  useEffect(() => {
+    const tracking = order?.freight?.rastreamento
+    if (tracking && tracking !== notifiedTrackingRef.current) {
+      notifiedTrackingRef.current = tracking
+      toast(notify.deliveryUpdated(tracking))
+    }
+  }, [order?.freight?.rastreamento, toast])
 
   if (isLoading) {
     return (

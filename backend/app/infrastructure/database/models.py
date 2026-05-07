@@ -195,7 +195,21 @@ class PaymentModel(Base):
     stripe_id: Mapped[str] = mapped_column(
         String(100),
         nullable=False,
-        unique=True,  # PaymentIntent ID único
+        unique=True,  # PaymentIntent ID único (pi_xxx)
+    )
+    # Charge ID retornado pelo Stripe após confirmação (ch_xxx).
+    # Nullable: só preenchido após payment_intent.succeeded.
+    stripe_charge_id: Mapped[str | None] = mapped_column(
+        String(100),
+        nullable=True,
+        unique=True,
+    )
+    # Event ID do webhook que processou este pagamento (evt_xxx).
+    # Unique: garante idempotência — o mesmo evento nunca é reprocessado.
+    stripe_event_id: Mapped[str | None] = mapped_column(
+        String(100),
+        nullable=True,
+        unique=True,
     )
     valor_cents: Mapped[int] = mapped_column(Integer, nullable=False)
     status: Mapped[PaymentStatus] = mapped_column(
@@ -223,6 +237,8 @@ class PaymentModel(Base):
     __table_args__ = (
         Index("ix_payments_order_id", "order_id"),
         Index("ix_payments_stripe_id", "stripe_id"),
+        Index("ix_payments_stripe_charge_id", "stripe_charge_id"),
+        Index("ix_payments_stripe_event_id", "stripe_event_id"),
         Index("ix_payments_status", "status"),
     )
 

@@ -77,6 +77,21 @@ class PaymentRepository(ABC):
         ...
 
     @abstractmethod
+    async def find_by_stripe_event_id(self, event_id: str) -> Optional[Payment]:
+        """Busca pagamento que foi processado por um determinado Stripe Event ID.
+
+        Usado para garantir idempotência no webhook handler: se o evento
+        já foi processado, o pagamento terá stripe_event_id preenchido.
+
+        Args:
+            event_id: Stripe Event ID (evt_xxx).
+
+        Returns:
+            Payment encontrado ou None.
+        """
+        ...
+
+    @abstractmethod
     async def update(self, payment: Payment) -> Payment:
         """Persiste alterações completas em um pagamento.
 

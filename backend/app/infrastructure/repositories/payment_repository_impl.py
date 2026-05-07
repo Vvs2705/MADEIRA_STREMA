@@ -53,6 +53,13 @@ class SQLAlchemyPaymentRepository(PaymentRepository):
         model = result.scalar_one_or_none()
         return payment_from_model(model) if model else None
 
+    async def find_by_stripe_event_id(self, event_id: str) -> Optional[Payment]:
+        result = await self._session.execute(
+            select(PaymentModel).where(PaymentModel.stripe_event_id == event_id)
+        )
+        model = result.scalar_one_or_none()
+        return payment_from_model(model) if model else None
+
     async def update_status(
         self,
         payment_id: str,
@@ -85,6 +92,8 @@ class SQLAlchemyPaymentRepository(PaymentRepository):
 
         model.status = payment.status
         model.payment_metadata = payment.metadata
+        model.stripe_charge_id = payment.stripe_charge_id
+        model.stripe_event_id = payment.stripe_event_id
         model.updated_at = payment.updated_at
         await self._session.flush()
         logger.info("Payment atualizado: id=%s status=%s", payment.id, payment.status)

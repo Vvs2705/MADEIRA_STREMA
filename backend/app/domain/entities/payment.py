@@ -44,6 +44,8 @@ class Payment:
         stripe_id: PaymentIntent ID (pi_xxx) do Stripe.
         valor: Valor cobrado.
         status: Status atual do pagamento.
+        stripe_charge_id: Charge ID (ch_xxx) preenchido após confirmação.
+        stripe_event_id: Event ID (evt_xxx) do webhook que processou — garante idempotência.
         metadata: Dados adicionais do Stripe (método de pagamento, etc.).
         created_at: Timestamp de criação (UTC).
         updated_at: Timestamp da última atualização.
@@ -54,6 +56,8 @@ class Payment:
     valor: Money
     id: str = field(default_factory=lambda: str(uuid.uuid4()))
     status: PaymentStatus = PaymentStatus.PENDING
+    stripe_charge_id: str | None = field(default=None)
+    stripe_event_id: str | None = field(default=None)
     metadata: dict[str, Any] = field(default_factory=dict)
     created_at: datetime = field(default_factory=datetime.utcnow)
     updated_at: datetime = field(default_factory=datetime.utcnow)
@@ -97,20 +101,46 @@ class Payment:
         self.status = PaymentStatus.PROCESSING
         self.updated_at = datetime.utcnow()
 
-    def mark_completed(self, metadata: dict[str, Any] | None = None) -> None:
-        """Webhook payment_intent.succeeded recebido."""
+    def mark_completed(
+        self,
+        metadata: dict[str, Any] | None = None,
+        stripe_charge_id: str | None = None,
+        stripe_event_id: str | None = None,
+    ) -> None:
+        """Webhook payment_intent.succeeded recebido.
+
+        Args:
+            metadata: Dados extras do Stripe a mesclar nos metadados.
+            stripe_charge_id: Charge ID (ch_xxx) para rastreabilidade.
+            stripe_event_id: Event ID (evt_xxx) para idempotência.
+        """
         self._ensure_not_terminal()
         self.status = PaymentStatus.COMPLETED
         if metadata:
             self.metadata.update(metadata)
+        if stripe_charge_id:
+            self.stripe_charge_id = stripe_charge_id
+        if stripe_event_id:
+            self.stripe_event_id = stripe_event_id
         self.updated_at = datetime.utcnow()
 
-    def mark_failed(self, reason: str | None = None) -> None:
-        """Webhook payment_intent.payment_failed recebido."""
+    def mark_failed(
+        self,
+        reason: str | None = None,
+        stripe_event_id: str | None = None,
+    ) -> None:
+        """Webhook payment_intent.payment_failed recebido.
+
+        Args:
+            reason: Mensagem de erro do Stripe.
+            stripe_event_id: Event ID (evt_xxx) para idempotência.
+        """
         self._ensure_not_terminal()
         self.status = PaymentStatus.FAILED
         if reason:
             self.metadata["failure_reason"] = reason
+        if stripe_event_id:
+            self.stripe_event_id = stripe_event_id
         self.updated_at = datetime.utcnow()
 
     def refund(self) -> None:
@@ -123,13 +153,19 @@ class Payment:
         self.status = PaymentStatus.REFUNDED
         self.updated_at = datetime.utcnow()
 
-    def cancel(self) -> None:
-        """Cancela pagamento pendente."""
+    def cancel(self, stripe_event_id: str | None = None) -> None:
+        """Cancela pagamento pendente.
+
+        Args:
+            stripe_event_id: Event ID (evt_xxx) para idempotência.
+        """
         if self.status not in (PaymentStatus.PENDING, PaymentStatus.PROCESSING):
             raise ValueError(
                 f"Pagamento não pode ser cancelado. Status atual: '{self.status}'."
             )
         self.status = PaymentStatus.CANCELLED
+        if stripe_event_id:
+            self.stripe_event_id = stripe_event_id
         self.updated_at = datetime.utcnow()
 
     def _ensure_not_terminal(self) -> None:

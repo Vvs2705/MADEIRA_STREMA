@@ -10,16 +10,31 @@ import {
 } from '@/components/ui/card'
 import { QuotationForm } from '@/components/quotation-form'
 import { useQuotation } from '@/hooks/use-quotation'
+import { useNotifications, notify } from '@/components/notifications'
 import { type QuotationFormData } from '@/lib/validators'
 
 export default function QuotationPage() {
   const { isLoading, error, createQuotation } = useQuotation()
+  const { toast } = useNotifications()
   const router = useRouter()
 
   async function handleSubmit(data: QuotationFormData) {
-    const quotation = await createQuotation(data)
-    // Redireciona para confirmação/checkout com o ID da cotação
-    router.push(`/quotation/${quotation.id}`)
+    try {
+      const quotation = await createQuotation(data)
+
+      const valorFormatado = quotation.total.toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL',
+      })
+      toast(notify.quotationCreated(quotation.id, valorFormatado))
+
+      // Redireciona para confirmação/checkout com o ID da cotação
+      router.push(`/quotation/${quotation.id}`)
+    } catch {
+      // Erro já tratado pelo hook use-quotation e exibido no form
+      // Toast adicional para visibilidade imediata
+      toast(notify.operationError())
+    }
   }
 
   return (
