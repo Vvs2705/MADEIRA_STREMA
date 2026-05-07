@@ -122,3 +122,181 @@ def mock_stripe_client(mocker):
 def mock_melhor_envio_api(mocker):
     """Mock Melhor Envio API"""
     return mocker.patch("requests.post")
+
+
+# ===== STRIPE INTEGRATION TEST FIXTURES =====
+
+@pytest.fixture
+async def mock_stripe_adapter(mocker):
+    """Mock adapter para Stripe com métodos necessários para testes de integração"""
+    from app.domain.value_objects.money import Money
+
+    class MockStripeAdapter:
+        def __init__(self):
+            self.webhooks_processed = set()  # Track event_ids para idempotência
+
+        async def create_payment_intent(
+            self, amount_cents: int, currency: str, metadata: dict
+        ) -> dict:
+            """Simula criação de PaymentIntent"""
+            return {
+                "id": f"pi_test_{amount_cents}",
+                "status": "requires_payment_method",
+                "client_secret": f"pi_test_{amount_cents}_secret",
+                "amount": amount_cents,
+                "currency": currency,
+                "metadata": metadata,
+            }
+
+        async def cancel_payment_intent(self, stripe_id: str) -> None:
+            """Simula cancelamento de PaymentIntent"""
+            pass
+
+        async def create_refund(
+            self, stripe_id: str, amount_cents: int | None = None
+        ) -> dict:
+            """Simula reembolso"""
+            return {
+                "id": f"ref_test_{stripe_id}",
+                "status": "succeeded",
+                "amount": amount_cents or 10000,
+            }
+
+        def verify_webhook(self, payload: bytes, signature: str) -> dict:
+            """Valida assinatura webhook Stripe (mock — aceita sempre)"""
+            import json
+
+            return json.loads(payload)
+
+    return MockStripeAdapter()
+
+
+@pytest.fixture
+async def mock_melhor_envio():
+    """Mock adapter para Melhor Envio com opções de frete"""
+    from app.domain.value_objects.money import Money
+
+    class MockMelhorEnvio:
+        def __init__(self):
+            self.call_count = 0
+
+        async def calculate_shipping(
+            self, cep_origem: str, cep_destino: str, weight_kg: float
+        ) -> list[dict]:
+            """Simula cálculo de frete com opções fake"""
+            self.call_count += 1
+            return [
+                {
+                    "id": "1001",
+                    "name": "Sedex",
+                    "carrier": {"name": "Correios"},
+                    "price": "50.00",
+                    "delivery_time": 3,
+                    "error": False,
+                },
+                {
+                    "id": "1002",
+                    "name": "PAC",
+                    "carrier": {"name": "Correios"},
+                    "price": "30.00",
+                    "delivery_time": 7,
+                    "error": False,
+                },
+                {
+                    "id": "1004",
+                    "name": "Express",
+                    "carrier": {"name": "JadLog"},
+                    "price": "75.00",
+                    "delivery_time": 2,
+                    "error": False,
+                },
+            ]
+
+    return MockMelhorEnvio()
+
+
+@pytest.fixture
+async def mock_all_adapters(mock_stripe_adapter, mock_melhor_envio, mocker):
+    """Combina todos os mocks necessários para testes E2E"""
+    # Patch de ResendService (email)
+    mocker.patch(
+        "app.application.services.resend_service.ResendService.send_email",
+        return_value=None,
+    )
+
+    return {
+        "stripe": mock_stripe_adapter,
+        "melhor_envio": mock_melhor_envio,
+    }
+
+
+# ===== ORDER AND QUOTATION FACTORIES (para testes de integração) =====
+
+@pytest.fixture
+async def create_test_quotation(db_session):
+    """Factory para criar quotations de teste no banco"""
+    from app.domain.entities.quotation import Quotation, QuotationStatus
+    from app.domain.value_objects.money import Money
+    from app.infrastructure.repositories.quotation_repository_impl import (
+        QuotationRepositoryImpl,
+    )
+
+    async def _create(**kwargs) -> Quotation:
+        defaults = {
+            "customer_id": kwargs.get("customer_id", "cust_test_001"),
+            "product_id": kwargs.get("product_id", "prod_test_001"),
+            "quantity": kwargs.get("quantity", 100),
+            "cep": kwargs.get("cep", "01310100"),
+            "valor_total": kwargs.get("valor_total", 5000.00),
+            "status": kwargs.get("status", QuotationStatus.APPROVED),
+        }
+
+        repo = QuotationRepositoryImpl(db_session)
+        quotation = Quotation.create(**defaults)
+        return await repo.create(quotation)
+
+    return _create
+
+
+@pytest.fixture
+async def create_test_order(db_session):
+    """Factory para criar orders de teste no banco"""
+    from app.domain.entities.order import Order
+    from app.infrastructure.repositories.order_repository_impl import (
+        OrderRepositoryImpl,
+    )
+
+    async def _create(**kwargs) -> Order:
+        defaults = {
+            "customer_id": kwargs.get("customer_id", "cust_test_001"),
+            "quotation_id": kwargs.get("quotation_id", "quot_test_001"),
+            "total_cents": kwargs.get("total_cents", 500000),
+        }
+
+        repo = OrderRepositoryImpl(db_session)
+        order = Order.create_from_quotation(**defaults)
+        return await repo.create(order)
+
+    return _create
+
+
+@pytest.fixture
+async def create_test_payment(db_session):
+    """Factory para criar payments de teste no banco"""
+    from app.domain.entities.payment import Payment
+    from app.infrastructure.repositories.payment_repository_impl import (
+        PaymentRepositoryImpl,
+    )
+
+    async def _create(**kwargs) -> Payment:
+        defaults = {
+            "order_id": kwargs.get("order_id", "order_test_001"),
+            "stripe_id": kwargs.get("stripe_id", "pi_test_001"),
+            "valor_cents": kwargs.get("valor_cents", 500000),
+        }
+
+        repo = PaymentRepositoryImpl(db_session)
+        payment = Payment.create(**defaults)
+        return await repo.create(payment)
+
+    return _create

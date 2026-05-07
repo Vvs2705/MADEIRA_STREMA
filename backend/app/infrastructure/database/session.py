@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 engine = create_async_engine(
     settings.DATABASE_URL,
-    echo=settings.DEBUG,           # Loga SQL apenas em desenvolvimento
+    echo=settings.is_development,  # Loga SQL apenas em desenvolvimento
     pool_pre_ping=True,            # Valida conexão antes de usar do pool
     pool_size=10,
     max_overflow=20,
