@@ -12,6 +12,8 @@ eggs/
 .eggs/
 lib/
 lib64/
+# Exception: Next.js lib folder (not Python lib)
+!frontend/lib/
 parts/
 sdist/
 var/
