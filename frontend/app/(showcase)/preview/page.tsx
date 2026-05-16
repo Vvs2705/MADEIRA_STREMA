@@ -79,7 +79,7 @@ export default function PreviewPage() {
                     </div>
                     <div className="pb-8">
                       <h3 className="font-bold text-slate-900">Cliente preenche formulário vago</h3>
-                      <p className="text-sm text-slate-600">Escreve "preciso de paletes" sem especificar quantidade/tipo</p>
+                      <p className="text-sm text-slate-600">Escreve &quot;preciso de paletes&quot; sem especificar quantidade/tipo</p>
                       <p className="text-xs text-red-600 font-semibold mt-2">⏱️ Tempo: 3 minutos</p>
                     </div>
                   </div>
@@ -239,7 +239,7 @@ export default function PreviewPage() {
                     <div className="pb-8">
                       <h3 className="font-bold text-slate-900">Cliente aprova cotação no portal</h3>
                       <p className="text-sm text-slate-600">
-                        Clica "Aprovar" → vai direto para checkout com Stripe
+                        Clica &quot;Aprovar&quot; → vai direto para checkout com Stripe
                       </p>
                       <p className="text-xs text-green-600 font-semibold mt-2">⏱️ Tempo: 1 minuto</p>
                     </div>

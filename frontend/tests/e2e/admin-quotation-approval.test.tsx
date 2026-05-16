@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -9,7 +9,7 @@ import type { AdminQuotationListResponse, AdminQuotationSummary } from '@/lib/ad
 // Mock API setup with MSW
 const mockQuotations: AdminQuotationSummary[] = [
   {
-    id: 'quot-001-abc123def456',
+    id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
     customer_email: 'cliente@example.com',
     product_id: 'PALET-001',
     quantity: 100,
@@ -18,7 +18,7 @@ const mockQuotations: AdminQuotationSummary[] = [
     created_at: '2026-05-07T10:30:00Z',
   },
   {
-    id: 'quot-002-xyz789jkl012',
+    id: 'b2c3d4e5-f6a7-8901-bcde-f12345678901',
     customer_email: 'outro@example.com',
     product_id: 'PALET-002',
     quantity: 250,
