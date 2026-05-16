@@ -6,8 +6,8 @@ import { Navbar } from '@/components/navbar'
 import { useAuth } from '@/hooks/use-auth'
 
 /**
- * Layout compartilhado pelas rotas autenticadas do cliente.
- * Redireciona para /login se não há sessão válida.
+ * Layout compartilhado pelas rotas do cliente.
+ * Em modo demo: redireciona para /login se não houver sessão.
  */
 export default function CustomerLayout({
   children,
@@ -23,18 +23,16 @@ export default function CustomerLayout({
     }
   }, [isLoading, isLoggedIn, router])
 
-  // Enquanto verifica sessão, exibe loading sem flash de conteúdo
   if (isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <p className="text-muted-foreground text-sm" aria-live="polite">
-          Verificando sessão...
+          Carregando...
         </p>
       </div>
     )
   }
 
-  // Não renderiza conteúdo enquanto redireciona
   if (!isLoggedIn) return null
 
   return (

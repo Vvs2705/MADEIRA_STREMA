@@ -83,7 +83,7 @@ export function Navbar() {
             </>
           ) : (
             <Button asChild size="sm">
-              <Link href="/login">Entrar com Google</Link>
+              <Link href="/login">Entrar</Link>
             </Button>
           )}
         </div>

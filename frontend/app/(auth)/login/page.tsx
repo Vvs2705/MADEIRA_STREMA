@@ -2,45 +2,26 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { type CredentialResponse, GoogleLogin } from '@react-oauth/google'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
 import { useAuth } from '@/hooks/use-auth'
 
 export default function LoginPage() {
-  const { isLoggedIn, isLoading, loginWithGoogle } = useAuth()
+  const { isLoggedIn, isLoading, loginWithEmail } = useAuth()
   const router = useRouter()
-  const [error, setError] = useState<string | null>(null)
-  const [isPending, setIsPending] = useState(false)
+  const [email, setEmail] = useState('')
 
-  // Redireciona se já autenticado
   useEffect(() => {
     if (!isLoading && isLoggedIn) {
       router.replace('/quotation')
     }
   }, [isLoading, isLoggedIn, router])
 
-  async function handleSuccess(credentialResponse: CredentialResponse) {
-    const credential = credentialResponse.credential
-    if (!credential) {
-      setError('Credencial inválida. Tente novamente.')
-      return
-    }
-
-    setIsPending(true)
-    setError(null)
-
-    try {
-      await loginWithGoogle(credential)
-      router.replace('/quotation')
-    } catch {
-      setError('Falha ao autenticar. Verifique sua conexão e tente novamente.')
-    } finally {
-      setIsPending(false)
-    }
-  }
-
-  function handleError() {
-    setError('Login cancelado ou falhou. Tente novamente.')
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    loginWithEmail(email)
+    router.replace('/quotation')
   }
 
   if (isLoading) {
@@ -63,43 +44,30 @@ export default function LoginPage() {
           </CardDescription>
         </CardHeader>
 
-        <CardContent className="flex flex-col items-center gap-4">
-          <p className="text-sm text-muted-foreground">
-            Entre com sua conta Google para continuar
-          </p>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2">
+              <label htmlFor="email" className="text-sm font-medium">
+                E-mail
+              </label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="seu@email.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
+                autoFocus
+              />
+            </div>
 
-          {/* GoogleLogin renderiza o botão oficial do Google */}
-          <div aria-busy={isPending}>
-            <GoogleLogin
-              onSuccess={handleSuccess}
-              onError={handleError}
-              useOneTap={false}
-              locale="pt-BR"
-              text="signin_with"
-              shape="rectangular"
-              size="large"
-              width="320"
-            />
-          </div>
+            <Button type="submit" className="w-full" size="lg">
+              Entrar
+            </Button>
+          </form>
 
-          {error && (
-            <p
-              role="alert"
-              className="text-sm text-destructive text-center"
-            >
-              {error}
-            </p>
-          )}
-
-          <p className="mt-2 text-center text-xs text-muted-foreground">
-            Ao entrar, você concorda com os{' '}
-            <a
-              href="/termos"
-              className="underline underline-offset-4 hover:text-foreground"
-            >
-              termos de uso
-            </a>{' '}
-            da Strema.
+          <p className="mt-4 text-center text-xs text-muted-foreground">
+            Ambiente de demonstração — acesso liberado sem senha.
           </p>
         </CardContent>
       </Card>

@@ -1,27 +1,40 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import {
-  clearAuth,
-  getStoredUser,
-  getToken,
-  isAuthenticated,
-  storeToken,
-  storeUser,
-  type StoredUser,
-} from '@/lib/auth'
-import { post } from '@/lib/api-client'
 
-interface GoogleAuthResponse {
-  access_token: string
-  user: StoredUser
+const DEMO_SESSION_KEY = 'strema_demo_session'
+
+export interface StoredUser {
+  id: string
+  email: string
+  name: string
+  picture?: string
+}
+
+function getSessionUser(): StoredUser | null {
+  if (typeof window === 'undefined') return null
+  const raw = localStorage.getItem(DEMO_SESSION_KEY)
+  if (!raw) return null
+  try {
+    return JSON.parse(raw) as StoredUser
+  } catch {
+    return null
+  }
+}
+
+function saveSessionUser(user: StoredUser): void {
+  localStorage.setItem(DEMO_SESSION_KEY, JSON.stringify(user))
+}
+
+function clearSession(): void {
+  localStorage.removeItem(DEMO_SESSION_KEY)
 }
 
 interface UseAuthReturn {
   user: StoredUser | null
   isLoading: boolean
   isLoggedIn: boolean
-  loginWithGoogle: (credential: string) => Promise<void>
+  loginWithEmail: (email: string) => void
   logout: () => void
 }
 
@@ -29,41 +42,33 @@ export function useAuth(): UseAuthReturn {
   const [user, setUser] = useState<StoredUser | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
-  // Restaura sessão do localStorage na montagem
   useEffect(() => {
-    if (isAuthenticated()) {
-      setUser(getStoredUser())
-    }
+    const stored = getSessionUser()
+    if (stored) setUser(stored)
     setIsLoading(false)
   }, [])
 
-  const loginWithGoogle = useCallback(async (credential: string) => {
-    setIsLoading(true)
-    try {
-      const response = await post<GoogleAuthResponse>('/api/auth/google', {
-        credential,
-      })
-
-      storeToken(response.access_token)
-      storeUser(response.user)
-      setUser(response.user)
-    } finally {
-      setIsLoading(false)
+  const loginWithEmail = useCallback((email: string) => {
+    const demoUser: StoredUser = {
+      id: 'demo-user',
+      email: email || 'demo@strema.com.br',
+      name: email ? email.split('@')[0] : 'Demo',
     }
+    saveSessionUser(demoUser)
+    setUser(demoUser)
   }, [])
 
   const logout = useCallback(() => {
-    clearAuth()
+    clearSession()
     setUser(null)
-    // Redireciona para login — window sempre disponível em client component
     window.location.href = '/login'
   }, [])
 
   return {
     user,
     isLoading,
-    isLoggedIn: !!user && !!getToken(),
-    loginWithGoogle,
+    isLoggedIn: !!user,
+    loginWithEmail,
     logout,
   }
 }
