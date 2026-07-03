@@ -133,7 +133,8 @@ class AuthService:
         admin = await self._admin_repo.find_by_email(email.lower())
 
         # Executa verify_password mesmo se admin=None para resistir a timing attacks
-        dummy_hash = "$2b$12$invalidhashtopreventtimingattacks000000000000000000000"
+        # Hash fixo dummy (invalido, nunca casa) para mitigacao de timing — nao e credencial.
+        dummy_hash = "$2b$12$invalidhashtopreventtimingattacks000000000000000000000"  # nosemgrep: generic.secrets.security.detected-bcrypt-hash
         stored_hash = admin.senha_hash if admin else dummy_hash
         password_valid = verify_password(password, stored_hash)
 
