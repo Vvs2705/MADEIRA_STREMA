@@ -19,6 +19,25 @@ const config: Config = {
     },
     extend: {
       colors: {
+        /* Strema brand palette */
+        strema: {
+          primary: '#2d5016',
+          secondary: '#5ba82a',
+          wood: {
+            dark: '#8b6f47',
+            light: '#c9a876',
+          },
+          bg: '#f5f5f5',
+          text: {
+            DEFAULT: '#1a1a1a',
+            light: '#666666',
+          },
+          success: '#2d8659',
+          warning: '#d97706',
+          error: '#dc2626',
+          info: '#0284c7',
+        },
+        /* shadcn/ui CSS var tokens — mantidos para compatibilidade */
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
@@ -53,10 +72,23 @@ const config: Config = {
           foreground: 'hsl(var(--card-foreground))',
         },
       },
+      fontFamily: {
+        sans: ['Inter', 'sans-serif'],
+        heading: ['Poppins', 'sans-serif'],
+      },
+      spacing: {
+        '128': '32rem',
+        '144': '36rem',
+      },
       borderRadius: {
         lg: 'var(--radius)',
+        xl: '0.75rem',
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)',
+      },
+      boxShadow: {
+        card: '0 2px 8px rgba(0, 0, 0, 0.08)',
+        'card-hover': '0 8px 16px rgba(0, 0, 0, 0.12)',
       },
       keyframes: {
         'accordion-down': {
@@ -67,10 +99,15 @@ const config: Config = {
           from: { height: 'var(--radix-accordion-content-height)' },
           to: { height: '0' },
         },
+        shimmer: {
+          '0%': { backgroundPosition: '-200% 0' },
+          '100%': { backgroundPosition: '200% 0' },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
+        shimmer: 'shimmer 1.5s infinite linear',
       },
     },
   },

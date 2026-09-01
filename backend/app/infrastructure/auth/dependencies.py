@@ -49,13 +49,14 @@ def _verify_admin_token(token: str) -> dict:
             settings.JWT_SECRET_ADMIN,
             algorithms=[settings.JWT_ALGORITHM],
             options={"require": ["sub", "exp", "iat", "iss", "role"]},
+            issuer="strema-admin",
         )
     except jwt.ExpiredSignatureError:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Token expirado. Faça login novamente.",
         )
-    except (jwt.InvalidSignatureError, jwt.DecodeError):
+    except (jwt.InvalidSignatureError, jwt.DecodeError, jwt.InvalidIssuerError):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Token inválido.",
@@ -75,6 +76,7 @@ def _verify_customer_token(token: str) -> dict:
             settings.JWT_SECRET_CUSTOMER,
             algorithms=[settings.JWT_ALGORITHM],
             options={"require": ["sub", "exp", "iat", "iss"]},
+            issuer="strema-customer",
         )
     except jwt.ExpiredSignatureError:
         raise HTTPException(

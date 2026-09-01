@@ -87,3 +87,7 @@ class SQLAlchemyOrderRepository(OrderRepository):
             )
         )
         return result.scalar_one() or 0
+
+
+OrderRepositoryImpl = SQLAlchemyOrderRepository
+

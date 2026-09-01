@@ -6,11 +6,10 @@ const STATUS_CONFIG: Record<
   { label: string; variant: BadgeProps['variant'] }
 > = {
   PENDING: { label: 'Pendente', variant: 'warning' },
-  CONFIRMED: { label: 'Confirmado', variant: 'default' },
-  PRODUCTION: { label: 'Em produção', variant: 'secondary' },
+  PROCESSING: { label: 'Processando', variant: 'secondary' },
   SHIPPED: { label: 'Enviado', variant: 'outline' },
   DELIVERED: { label: 'Entregue', variant: 'success' },
-  CANCELLED: { label: 'Cancelado', variant: 'destructive' },
+  CANCELLED: { label: 'Cancelado', variant: 'error' },
 }
 
 interface OrderStatusBadgeProps {

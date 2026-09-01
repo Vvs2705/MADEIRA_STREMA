@@ -1,9 +1,20 @@
 import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
+import { Inter, Poppins } from 'next/font/google'
 import './globals.css'
 import { Providers } from './providers'
 
-const inter = Inter({ subsets: ['latin'] })
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-inter',
+  display: 'swap',
+})
+
+const poppins = Poppins({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-poppins',
+  display: 'swap',
+})
 
 export const metadata: Metadata = {
   title: {
@@ -11,9 +22,9 @@ export const metadata: Metadata = {
     template: '%s | Strema',
   },
   description:
-    'Plataforma B2B para cotação e compra de paletes. Agilidade, transparência e o melhor preço para sua empresa.',
+    'Soluções em paletes para sua indústria. Fabricação própria, locação e vendas com qualidade premium.',
   robots: {
-    index: false, // plataforma B2B — não indexar publicamente
+    index: false,
   },
 }
 
@@ -23,8 +34,8 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="pt-BR">
-      <body className={inter.className}>
+    <html lang="pt-BR" className={`${inter.variable} ${poppins.variable}`}>
+      <body className="font-sans antialiased">
         <Providers>{children}</Providers>
       </body>
     </html>

@@ -176,7 +176,7 @@ export default function AdminDashboardPage() {
         </CardHeader>
         <CardContent className="flex flex-wrap gap-3">
           <Button asChild>
-            <Link href="/quotations?status=PENDING">
+            <Link href="/admin/quotations?status=PENDING">
               <ClipboardList className="mr-2 h-4 w-4" aria-hidden="true" />
               Revisar cotações pendentes
               {kpis && kpis.pending_approvals > 0 && (
@@ -187,19 +187,19 @@ export default function AdminDashboardPage() {
             </Link>
           </Button>
           <Button variant="outline" asChild>
-            <Link href="/orders?status=SHIPPED">
+            <Link href="/admin/orders?status=SHIPPED">
               <Truck className="mr-2 h-4 w-4" aria-hidden="true" />
               Ver envios em trânsito
             </Link>
           </Button>
           <Button variant="outline" asChild>
-            <Link href="/reports">
+            <Link href="/admin/reports/quotations">
               <BarChart3 className="mr-2 h-4 w-4" aria-hidden="true" />
               Relatórios
             </Link>
           </Button>
           <Button variant="outline" asChild>
-            <Link href="/orders">
+            <Link href="/admin/orders">
               <Package className="mr-2 h-4 w-4" aria-hidden="true" />
               Todos os pedidos
             </Link>

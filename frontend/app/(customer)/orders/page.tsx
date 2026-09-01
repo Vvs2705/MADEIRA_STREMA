@@ -102,7 +102,7 @@ function OrderCard({ order }: OrderCardProps) {
               </span>
             </p>
             <p className="text-sm text-muted-foreground mt-0.5">
-              {formatDate(order.data_pedido)}
+              {formatDate(order.createdAt)}
             </p>
           </div>
           <OrderStatusBadge status={order.status} />

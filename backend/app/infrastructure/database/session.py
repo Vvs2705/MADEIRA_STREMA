@@ -17,14 +17,27 @@ from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
-engine = create_async_engine(
-    settings.DATABASE_URL,
-    echo=settings.is_development,  # Loga SQL apenas em desenvolvimento
-    pool_pre_ping=True,            # Valida conexão antes de usar do pool
-    pool_size=10,
-    max_overflow=20,
-    pool_recycle=3600,             # Recicla conexões a cada 1h
-)
+# SQLite (usado em testes) não suporta pool_size/max_overflow/pool_recycle.
+# Detectamos pelo scheme da URL e ajustamos os kwargs do engine.
+_is_sqlite = settings.DATABASE_URL.startswith("sqlite")
+
+if _is_sqlite:
+    from sqlalchemy.pool import StaticPool
+    engine = create_async_engine(
+        settings.DATABASE_URL,
+        echo=settings.is_development,
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+else:
+    engine = create_async_engine(
+        settings.DATABASE_URL,
+        echo=settings.is_development,  # Loga SQL apenas em desenvolvimento
+        pool_pre_ping=True,            # Valida conexão antes de usar do pool
+        pool_size=10,
+        max_overflow=20,
+        pool_recycle=3600,             # Recicla conexões a cada 1h
+    )
 
 AsyncSessionLocal = async_sessionmaker(
     bind=engine,

@@ -101,6 +101,7 @@ class JWTService:
             settings.JWT_SECRET_ADMIN,
             algorithms=[settings.JWT_ALGORITHM],
             options={"require": ["sub", "exp", "iat", "iss", "role"]},
+            issuer="strema-admin",
         )
 
     def decode_customer_token(self, token: str) -> dict:
@@ -116,4 +117,5 @@ class JWTService:
             settings.JWT_SECRET_CUSTOMER,
             algorithms=[settings.JWT_ALGORITHM],
             options={"require": ["sub", "exp", "iat", "iss"]},
+            issuer="strema-customer",
         )

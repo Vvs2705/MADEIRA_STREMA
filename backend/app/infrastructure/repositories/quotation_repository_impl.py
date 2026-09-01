@@ -80,3 +80,7 @@ class SQLAlchemyQuotationRepository(QuotationRepository):
             )
         )
         return [quotation_from_model(m) for m in result.scalars().all()]
+
+
+QuotationRepositoryImpl = SQLAlchemyQuotationRepository
+

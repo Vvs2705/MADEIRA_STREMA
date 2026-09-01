@@ -29,27 +29,27 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   {
-    href: '/dashboard',
+    href: '/admin/dashboard',
     label: 'Dashboard',
     icon: LayoutDashboard,
   },
   {
-    href: '/quotations',
+    href: '/admin/quotations',
     label: 'Cotações',
     icon: ClipboardList,
   },
   {
-    href: '/orders',
+    href: '/admin/orders',
     label: 'Pedidos',
     icon: Package,
   },
   {
-    href: '/reports',
+    href: '/admin/reports',
     label: 'Relatórios',
     icon: BarChart3,
   },
   {
-    href: '/users',
+    href: '/admin/users',
     label: 'Usuários',
     icon: Users,
   },

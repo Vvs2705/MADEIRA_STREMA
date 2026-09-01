@@ -43,7 +43,7 @@ class TestStripePaymentFlow:
         """
         # 1. Setup: criar order de teste
         order = await create_test_order(
-            customer_id="cust_e2e_001",
+            customer_id="cust_test_001",
             quotation_id="quot_e2e_001",
             total_cents=500000,
         )
@@ -60,10 +60,7 @@ class TestStripePaymentFlow:
 
         # 3. Buscar payment criado no banco
         payment_repo = PaymentRepositoryImpl(db_session)
-        payments = await db_session.execute(
-            select(Payment).filter(Payment.order_id == order.id)
-        )
-        payment = payments.scalars().first()
+        payment = await payment_repo.find_by_order_id(order.id)
         assert payment is not None
         assert payment.status == PaymentStatus.PENDING
         assert payment.stripe_id.startswith("pi_test_")
@@ -83,7 +80,7 @@ class TestStripePaymentFlow:
         }
 
         webhook_response = await client.post(
-            "/webhooks/stripe",
+            "/api/webhooks/stripe",
             content=json.dumps(webhook_payload),
             headers={"Stripe-Signature": "test_signature"},
         )
@@ -92,7 +89,7 @@ class TestStripePaymentFlow:
         # 5. Verificar que payment foi marcado como COMPLETED
         await db_session.refresh(payment)
         assert payment.status == PaymentStatus.COMPLETED
-        assert payment.metadata.get("stripe_event_id") == "evt_test_payment_success_001"
+        assert payment.stripe_event_id == "evt_test_payment_success_001"
 
         # 6. Verificar que order foi confirmado
         order_repo = OrderRepositoryImpl(db_session)
@@ -118,7 +115,7 @@ class TestStripePaymentFlow:
     ):
         """Idempotência: criar segundo payment intent para ordem com payment ativo retorna erro."""
         order = await create_test_order(
-            customer_id="cust_multi_payment_001",
+            customer_id="cust_test_001",
             quotation_id="quot_multi_payment_001",
             total_cents=300000,
         )
@@ -145,7 +142,7 @@ class TestStripePaymentFlow:
     ):
         """Payment intent com amount customizado (partial payment)."""
         order = await create_test_order(
-            customer_id="cust_partial_001",
+            customer_id="cust_test_001",
             quotation_id="quot_partial_001",
             total_cents=500000,
         )
@@ -168,7 +165,7 @@ class TestStripePaymentFlow:
         """Webhook: payment_intent.payment_failed → Payment marcado como FAILED."""
         # 1. Setup
         order = await create_test_order(
-            customer_id="cust_failed_001",
+            customer_id="cust_test_001",
             quotation_id="quot_failed_001",
             total_cents=200000,
         )
@@ -197,7 +194,7 @@ class TestStripePaymentFlow:
         }
 
         response = await client.post(
-            "/webhooks/stripe",
+            "/api/webhooks/stripe",
             content=json.dumps(webhook_payload),
             headers={"Stripe-Signature": "test_signature"},
         )
@@ -217,7 +214,7 @@ class TestStripePaymentFlow:
     ):
         """Webhook: payment_intent.canceled → Payment marcado como CANCELLED."""
         order = await create_test_order(
-            customer_id="cust_cancel_001",
+            customer_id="cust_test_001",
             quotation_id="quot_cancel_001",
             total_cents=150000,
         )
@@ -241,7 +238,7 @@ class TestStripePaymentFlow:
         }
 
         response = await client.post(
-            "/webhooks/stripe",
+            "/api/webhooks/stripe",
             content=json.dumps(webhook_payload),
             headers={"Stripe-Signature": "test_signature"},
         )

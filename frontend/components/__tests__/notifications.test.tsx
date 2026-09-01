@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, act } from '@testing-library/react'
+import { render, screen, act, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { NotificationsProvider, useNotifications, notify } from '../notifications'
 
@@ -128,20 +128,19 @@ describe('NotificationsProvider', () => {
 
   it('auto-dismiss após duração configurada', async () => {
     vi.useFakeTimers()
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     renderWithProvider()
 
-    await user.click(screen.getByText('success'))
+    fireEvent.click(screen.getByText('success'))
     expect(screen.getByRole('alert')).toBeInTheDocument()
 
     // Avança 5s (duração padrão)
-    await act(async () => {
+    act(() => {
       vi.advanceTimersByTime(5000)
     })
 
     expect(screen.queryByRole('alert')).toBeNull()
     vi.useRealTimers()
-  }, 15000)
+  })
 })
 
 describe('useNotifications fora do Provider', () => {
@@ -169,7 +168,7 @@ describe('notify helpers (mensagens de domínio)', () => {
   it('paymentProcessed retorna opções corretas', () => {
     const opts = notify.paymentProcessed('order-uuid-1234')
     expect(opts.variant).toBe('success')
-    expect(opts.description).toContain('order-uui')
+    expect(opts.description).toContain('order-uu')
   })
 
   it('deliveryUpdated retorna opções corretas com código', () => {

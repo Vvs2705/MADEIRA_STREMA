@@ -25,6 +25,11 @@ from app.domain.exceptions.customer_exceptions import (
     CustomerAlreadyExistsError,
     CustomerNotFoundError,
 )
+from app.domain.exceptions.freight_exceptions import (
+    FreightAlreadyExistsError,
+    FreightCalculationError,
+    FreightNotFoundError,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -109,6 +114,33 @@ async def customer_already_exists_handler(
     return JSONResponse(
         status_code=409,
         content={"detail": str(exc), "code": "CUSTOMER_ALREADY_EXISTS"},
+    )
+
+
+async def freight_already_exists_handler(
+    request: Request, exc: FreightAlreadyExistsError
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=409,
+        content={"detail": str(exc), "code": "FREIGHT_ALREADY_EXISTS"},
+    )
+
+
+async def freight_calculation_handler(
+    request: Request, exc: FreightCalculationError
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=400,
+        content={"detail": str(exc), "code": "FREIGHT_CALCULATION_ERROR"},
+    )
+
+
+async def freight_not_found_handler(
+    request: Request, exc: FreightNotFoundError
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=404,
+        content={"detail": str(exc), "code": "FREIGHT_NOT_FOUND"},
     )
 
 

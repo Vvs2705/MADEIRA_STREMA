@@ -1,0 +1,272 @@
+// Strema E-Commerce — Schema Prisma
+// Stack: Next.js 14 + PostgreSQL (Railway)
+// Público: B2B (indústrias e comércios)
+// Serviços: Fabricação própria, Locação, Vendas
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum UserRole {
+  CUSTOMER
+  ADMIN
+}
+
+enum ProductCategory {
+  FABRICACAO
+  LOCACAO
+  VENDA
+}
+
+enum OrderStatus {
+  PENDING
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+// ---------------------------------------------------------------------------
+// User — clientes e admins
+// ---------------------------------------------------------------------------
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  name         String
+  company      String?
+  phone        String?
+  cnpj         String?  @unique
+  role         UserRole @default(CUSTOMER)
+
+  // Endereço principal
+  addressStreet String? @map("address_street")
+  addressNumber String? @map("address_number")
+  addressZip    String? @map("address_zip")
+  addressCity   String? @map("address_city")
+  addressState  String? @map("address_state")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relações
+  cart      Cart?
+  orders    Order[]
+  sessions  Session[]
+  auditLogs AuditLog[]
+
+  @@index([email])
+  @@index([cnpj])
+  @@index([role])
+  @@map("users")
+}
+
+// ---------------------------------------------------------------------------
+// Product — produtos de venda e locação
+// ---------------------------------------------------------------------------
+
+model Product {
+  id             String          @id @default(cuid())
+  name           String
+  description    String?
+  sku            String          @unique
+  category       ProductCategory
+  categoryId     String?         @map("category_id")
+  priceUnit      Int             @map("price_unit") // em centavos
+  priceRent      Int?            @map("price_rent") // em centavos/dia
+  stock          Int             @default(0)
+  images         Json?           // array de URLs (JSON)
+  specifications Json?           // specs técnicas livre
+  isActive       Boolean         @default(true) @map("is_active")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relações
+  categoryRef Category?   @relation(fields: [categoryId], references: [id])
+  cartItems   CartItem[]
+  orderItems  OrderItem[]
+
+  @@index([sku])
+  @@index([category])
+  @@index([isActive])
+  @@index([categoryId])
+  @@map("products")
+}
+
+// ---------------------------------------------------------------------------
+// Category
+// ---------------------------------------------------------------------------
+
+model Category {
+  id          String  @id @default(cuid())
+  name        String
+  slug        String  @unique
+  description String?
+  image       String?
+
+  products Product[]
+
+  @@index([slug])
+  @@map("categories")
+}
+
+// ---------------------------------------------------------------------------
+// Cart
+// ---------------------------------------------------------------------------
+
+model Cart {
+  id     String @id @default(cuid())
+  userId String @unique @map("user_id")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relações
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items CartItem[]
+
+  @@index([userId])
+  @@map("carts")
+}
+
+// ---------------------------------------------------------------------------
+// CartItem
+// ---------------------------------------------------------------------------
+
+model CartItem {
+  id            String @id @default(cuid())
+  cartId        String @map("cart_id")
+  productId     String @map("product_id")
+  quantity      Int
+  priceSnapshot Int    @map("price_snapshot") // preço em centavos no momento da adição
+
+  // Relações
+  cart    Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id])
+
+  @@unique([cartId, productId])
+  @@index([cartId])
+  @@index([productId])
+  @@map("cart_items")
+}
+
+// ---------------------------------------------------------------------------
+// Order
+// ---------------------------------------------------------------------------
+
+model Order {
+  id          String      @id @default(cuid())
+  userId      String      @map("user_id")
+  orderNumber String      @unique @map("order_number") // ORD-YYYYMMDD-XXXXX
+  status      OrderStatus @default(PENDING)
+
+  // Valores em centavos — evita imprecisão de float
+  subtotal Int
+  discount Int @default(0)
+  taxes    Int @default(0)
+  total    Int
+
+  // Snapshot do endereço no momento do pedido
+  // { street, number, zip, city, state }
+  shippingAddress Json @map("shipping_address")
+
+  // ID Stripe apenas — nunca dados de cartão
+  stripePaymentId String? @map("stripe_payment_id")
+
+  notes       String?
+  paidAt      DateTime? @map("paid_at") // Timestamp quando o pagamento foi confirmado
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deliveredAt DateTime? @map("delivered_at")
+
+  // Relações
+  user  User        @relation(fields: [userId], references: [id])
+  items OrderItem[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+  @@index([orderNumber])
+  @@map("orders")
+}
+
+// ---------------------------------------------------------------------------
+// OrderItem
+// ---------------------------------------------------------------------------
+
+model OrderItem {
+  id        String @id @default(cuid())
+  orderId   String @map("order_id")
+  productId String @map("product_id")
+
+  // Snapshots no momento do pedido — imutáveis após criação
+  name      String
+  sku       String
+  priceUnit Int    @map("price_unit") // em centavos
+  quantity  Int
+  subtotal  Int    // em centavos
+
+  // Relações
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+  @@index([productId])
+  @@map("order_items")
+}
+
+// ---------------------------------------------------------------------------
+// AuditLog — rastrear ações críticas para compliance/LGPD
+// ---------------------------------------------------------------------------
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  userId       String?  @map("user_id")
+  action       String   // ex: CREATE_ORDER, UPDATE_PRODUCT, LOGIN_FAILED
+  resourceType String   @map("resource_type") // User, Order, Product...
+  resourceId   String   @map("resource_id")
+  details      Json?    // diff sanitizado — sem dados sensíveis
+  ipAddress    String?  @map("ip_address")
+  userAgent    String?  @map("user_agent")
+  timestamp    DateTime @default(now())
+
+  // Nullable: sistema pode gerar logs sem usuário (webhooks, cron)
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([timestamp])
+  @@index([action])
+  @@index([resourceType, resourceId])
+  @@map("audit_logs")
+}
+
+// ---------------------------------------------------------------------------
+// Session — refresh tokens com fingerprinting de dispositivo
+// ---------------------------------------------------------------------------
+
+model Session {
+  id           String   @id @default(cuid())
+  userId       String   @map("user_id")
+  refreshToken String   @map("refresh_token") // armazenado como hash bcrypt
+  expiresAt    DateTime @map("expires_at")
+  ipAddress    String?  @map("ip_address")
+  userAgent    String?  @map("user_agent")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  // Relações
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}

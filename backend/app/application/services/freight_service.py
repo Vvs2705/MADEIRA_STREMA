@@ -211,6 +211,12 @@ class FreightService:
         Returns:
             Entidade Freight persistida com status QUOTED.
         """
+        # Verificar se já existe frete para o pedido
+        existing = await self._repo.find_by_order_id(order_id)
+        if existing is not None:
+            from app.domain.exceptions.freight_exceptions import FreightAlreadyExistsError
+            raise FreightAlreadyExistsError(order_id)
+
         logger.info(
             "selecting_shipping",
             extra={

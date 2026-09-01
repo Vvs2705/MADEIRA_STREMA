@@ -58,7 +58,7 @@ class TestFullQuotationToShippingFlow:
         - Payment.status = COMPLETED
         - Freight.status = QUOTED
         """
-        customer_id = "e2e_customer_001"
+        customer_id = "cust_test_001"
         quotation_id = None
         order_id = None
         payment_id = None
@@ -149,7 +149,7 @@ class TestFullQuotationToShippingFlow:
         }
 
         webhook_response = await client.post(
-            "/webhooks/stripe",
+            "/api/webhooks/stripe",
             content=json.dumps(webhook_payload),
             headers={"Stripe-Signature": "test_signature"},
         )
@@ -214,7 +214,7 @@ class TestFullQuotationToShippingFlow:
         mock_all_adapters,
     ):
         """Cenário: payment falha → order permanece PENDING, freight não criado."""
-        customer_id = "e2e_abort_customer_001"
+        customer_id = "cust_test_001"
 
         # 1. Criar quotation
         quot_response = await client.post(
@@ -267,7 +267,7 @@ class TestFullQuotationToShippingFlow:
         }
 
         response = await client.post(
-            "/webhooks/stripe",
+            "/api/webhooks/stripe",
             content=json.dumps(webhook_payload),
             headers={"Stripe-Signature": "test_signature"},
         )
@@ -303,7 +303,7 @@ class TestFullQuotationToShippingFlow:
         db_session,
     ):
         """Erro: tentar criar order de quotation PENDING → erro."""
-        customer_id = "e2e_pending_quot_customer"
+        customer_id = "cust_test_001"
 
         # Criar quotation mas NÃO aprovar
         quot_response = await client.post(

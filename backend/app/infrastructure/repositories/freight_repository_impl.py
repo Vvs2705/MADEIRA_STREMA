@@ -70,3 +70,7 @@ class SQLAlchemyFreightRepository(FreightRepository):
         await self._session.flush()
         logger.info("Freight atualizado: id=%s status=%s", freight.id, freight.status)
         return freight_from_model(model)
+
+
+FreightRepositoryImpl = SQLAlchemyFreightRepository
+

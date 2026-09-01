@@ -14,10 +14,9 @@ from sqlalchemy import select
 
 from app.domain.entities.payment import Payment, PaymentStatus
 from app.domain.entities.order import OrderStatus
-from app.infrastructure.repositories.payment_repository_impl import (
-    PaymentRepositoryImpl,
-)
+from app.infrastructure.repositories.payment_repository_impl import PaymentRepositoryImpl
 from app.infrastructure.repositories.order_repository_impl import OrderRepositoryImpl
+from app.infrastructure.database.models import PaymentModel
 
 
 @pytest.mark.asyncio
@@ -39,7 +38,7 @@ class TestStripeWebhookIdempotency:
         - Order confirmado apenas 1x
         """
         order = await create_test_order(
-            customer_id="cust_idem_001",
+            customer_id="cust_test_001",
             quotation_id="quot_idem_001",
             total_cents=400000,
         )
@@ -69,7 +68,7 @@ class TestStripeWebhookIdempotency:
 
         # 2. Primeira chamada ao webhook
         response1 = await client.post(
-            "/webhooks/stripe",
+            "/api/webhooks/stripe",
             content=json.dumps(webhook_payload),
             headers={"Stripe-Signature": "test_signature"},
         )
@@ -87,7 +86,7 @@ class TestStripeWebhookIdempotency:
 
         # 3. Segunda chamada com MESMO event_id
         response2 = await client.post(
-            "/webhooks/stripe",
+            "/api/webhooks/stripe",
             content=json.dumps(webhook_payload),
             headers={"Stripe-Signature": "test_signature"},
         )
@@ -99,7 +98,7 @@ class TestStripeWebhookIdempotency:
 
         # Contar total de payments para este stripe_id
         payments = await db_session.execute(
-            select(Payment).filter(Payment.stripe_id == stripe_id)
+            select(PaymentModel).filter(PaymentModel.stripe_id == stripe_id)
         )
         payment_list = payments.scalars().all()
         assert len(payment_list) == 1  # Deve haver apenas 1 payment
@@ -116,7 +115,7 @@ class TestStripeWebhookIdempotency:
     ):
         """Reprocessar webhook payment_failed → idempotente."""
         order = await create_test_order(
-            customer_id="cust_idem_failed_001",
+            customer_id="cust_test_001",
             quotation_id="quot_idem_failed_001",
             total_cents=300000,
         )
@@ -143,7 +142,7 @@ class TestStripeWebhookIdempotency:
 
         # 1ª chamada
         response1 = await client.post(
-            "/webhooks/stripe",
+            "/api/webhooks/stripe",
             content=json.dumps(webhook_payload),
             headers={"Stripe-Signature": "test_signature"},
         )
@@ -155,7 +154,7 @@ class TestStripeWebhookIdempotency:
 
         # 2ª chamada com mesmo event_id
         response2 = await client.post(
-            "/webhooks/stripe",
+            "/api/webhooks/stripe",
             content=json.dumps(webhook_payload),
             headers={"Stripe-Signature": "test_signature"},
         )
@@ -173,7 +172,7 @@ class TestStripeWebhookIdempotency:
     ):
         """Reprocessar webhook payment_intent.canceled → idempotente."""
         order = await create_test_order(
-            customer_id="cust_idem_cancelled_001",
+            customer_id="cust_test_001",
             quotation_id="quot_idem_cancelled_001",
             total_cents=250000,
         )
@@ -194,7 +193,7 @@ class TestStripeWebhookIdempotency:
 
         # 1ª chamada
         response1 = await client.post(
-            "/webhooks/stripe",
+            "/api/webhooks/stripe",
             content=json.dumps(webhook_payload),
             headers={"Stripe-Signature": "test_signature"},
         )
@@ -206,7 +205,7 @@ class TestStripeWebhookIdempotency:
 
         # 2ª chamada
         response2 = await client.post(
-            "/webhooks/stripe",
+            "/api/webhooks/stripe",
             content=json.dumps(webhook_payload),
             headers={"Stripe-Signature": "test_signature"},
         )
@@ -232,7 +231,7 @@ class TestStripeWebhookIdempotency:
         Resultado: payment COMPLETED apenas 1x, sem duplicação.
         """
         order = await create_test_order(
-            customer_id="cust_sequence_001",
+            customer_id="cust_test_001",
             quotation_id="quot_sequence_001",
             total_cents=550000,
         )
@@ -263,7 +262,7 @@ class TestStripeWebhookIdempotency:
         # Enviar webhook 3 vezes
         for i in range(3):
             response = await client.post(
-                "/webhooks/stripe",
+                "/api/webhooks/stripe",
                 content=json.dumps(webhook_payload),
                 headers={"Stripe-Signature": "test_signature"},
             )
@@ -272,7 +271,7 @@ class TestStripeWebhookIdempotency:
         # Verificar que apenas 1 payment COMPLETED
         payment_repo = PaymentRepositoryImpl(db_session)
         payments = await db_session.execute(
-            select(Payment).filter(Payment.stripe_id == stripe_id)
+            select(PaymentModel).filter(PaymentModel.stripe_id == stripe_id)
         )
         payment_list = payments.scalars().all()
 
@@ -295,7 +294,7 @@ class TestStripeWebhookIdempotency:
         Simula: customer tenta pagar 2 vezes (pagamentos legítimos diferentes).
         """
         order = await create_test_order(
-            customer_id="cust_different_events_001",
+            customer_id="cust_test_001",
             quotation_id="quot_different_events_001",
             total_cents=600000,
         )

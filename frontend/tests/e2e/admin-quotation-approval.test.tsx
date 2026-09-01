@@ -3,7 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
-import AdminQuotationsPage from '@/app/(admin)/quotations/page'
+import AdminQuotationsPage from '@/app/admin/quotations/page'
 import type { AdminQuotationListResponse, AdminQuotationSummary } from '@/lib/admin-validators'
 
 // Mock API setup with MSW
@@ -138,7 +138,7 @@ describe('Admin Quotation Approval Flow', () => {
     // 6. Verify confirm dialog appears
     await waitFor(() => {
       expect(
-        screen.getByText('Tem certeza que deseja aprovar esta cotação?')
+        screen.getByText(/Tem certeza que deseja aprovar esta cotação/)
       ).toBeInTheDocument()
     })
 

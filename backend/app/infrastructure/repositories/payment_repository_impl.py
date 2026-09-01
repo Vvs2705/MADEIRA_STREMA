@@ -98,3 +98,7 @@ class SQLAlchemyPaymentRepository(PaymentRepository):
         await self._session.flush()
         logger.info("Payment atualizado: id=%s status=%s", payment.id, payment.status)
         return payment_from_model(model)
+
+
+PaymentRepositoryImpl = SQLAlchemyPaymentRepository
+

@@ -15,3 +15,11 @@ class FreightCalculationError(Exception):
     def __init__(self, reason: str) -> None:
         self.reason = reason
         super().__init__(f"Erro ao calcular frete: {reason}.")
+
+
+class FreightAlreadyExistsError(Exception):
+    """Levantado quando tenta-se selecionar frete para um pedido que já possui frete."""
+
+    def __init__(self, order_id: str) -> None:
+        self.order_id = order_id
+        super().__init__(f"Pedido '{order_id}' já possui frete selecionado.")

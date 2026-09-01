@@ -131,9 +131,29 @@ async def select_shipping(
     request: SelectShippingRequest,
     customer: Annotated[dict, Depends(get_current_customer)],
     service: Annotated[FreightService, Depends(get_freight_service)],
+    session: Annotated[AsyncSession, Depends(get_session)],
 ) -> FreightResponse:
     """Persiste a seleção de frete para um pedido."""
     from app.domain.value_objects.money import Money
+    from app.infrastructure.repositories.order_repository_impl import SQLAlchemyOrderRepository
+    from app.infrastructure.repositories.payment_repository_impl import SQLAlchemyPaymentRepository
+    from app.domain.entities.payment import PaymentStatus
+    from fastapi import HTTPException
+
+    # 1. Validar existência do pedido e propriedade (IDOR check)
+    order_repo = SQLAlchemyOrderRepository(session)
+    order = await order_repo.find_by_id(order_id)
+    if order is None:
+        raise HTTPException(status_code=404, detail="Pedido não encontrado.")
+
+    if order.customer_id != customer["sub"]:
+        raise HTTPException(status_code=403, detail="Acesso negado.")
+
+    # 2. Impedir seleção de frete se o pagamento já falhou
+    payment_repo = SQLAlchemyPaymentRepository(session)
+    payment = await payment_repo.find_by_order_id(order_id)
+    if payment is not None and payment.status == PaymentStatus.FAILED:
+        raise HTTPException(status_code=409, detail="Não é possível selecionar frete após falha no pagamento.")
 
     logger.info(
         "select_shipping_request",

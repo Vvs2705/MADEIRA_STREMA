@@ -7,6 +7,7 @@ Valida:
 - Log de cache hit/miss
 """
 
+import asyncio
 import pytest
 import time
 from unittest.mock import AsyncMock, patch
@@ -195,7 +196,7 @@ class TestFreightCache:
         assert mock_client.calculate_shipping.call_count == 1
 
         # 3. Aguardar TTL expirar
-        await pytest.asyncio.sleep(1.1)
+        await asyncio.sleep(1.1)
 
         # 4. Terceira chamada — cache expirou, nova requisição
         options3 = await service.get_shipping_options(

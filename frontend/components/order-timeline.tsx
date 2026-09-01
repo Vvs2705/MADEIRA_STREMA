@@ -4,8 +4,7 @@ import { ORDER_STATUSES, type OrderStatus } from '@/lib/validators'
 
 const STATUS_LABELS: Record<OrderStatus, string> = {
   PENDING: 'Aguardando confirmação',
-  CONFIRMED: 'Pedido confirmado',
-  PRODUCTION: 'Em produção',
+  PROCESSING: 'Processando pedido',
   SHIPPED: 'Enviado para entrega',
   DELIVERED: 'Entregue',
   CANCELLED: 'Cancelado',

@@ -130,7 +130,7 @@ export default function AdminQuotationsPage() {
       cell: (row) => (
         <div className="flex items-center gap-1">
           <Button variant="ghost" size="sm" asChild aria-label="Ver detalhes">
-            <Link href={`/quotations/${row.id}`}>
+            <Link href={`/admin/quotations/${row.id}`}>
               <Eye className="h-4 w-4" />
             </Link>
           </Button>
@@ -200,7 +200,7 @@ export default function AdminQuotationsPage() {
             setStatusFilter(value as QuotationStatus | 'ALL')
             setPage(1)
             router.replace(
-              value !== 'ALL' ? `/quotations?status=${value}` : '/quotations'
+              value !== 'ALL' ? `/admin/quotations?status=${value}` : '/admin/quotations'
             )
           }}
         >
